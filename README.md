@@ -1,36 +1,272 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Margraph
 
-## Getting Started
+**Margraph is an autonomous AI marketing agency.**
 
-First, run the development server:
+It maps the marketing graph of a brand — the signals worth acting on, the voices that carry them, and the performance data that sharpens both over time. Give it a brand. It figures out what to post, who should post it, writes it for every region and platform, and gets measurably better every week without human involvement.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## The Demo Scenario
+
+This prototype is built around **ServiceNow** — a real enterprise SaaS brand. It demonstrates the full Margraph loop end-to-end across four distinct Voices.
+
+**Four Voices:**
+- `ServiceNow US` — corporate brand voice, product and enterprise audience, LinkedIn company page
+- `ServiceNow India` — corporate brand voice, tuned for the Indian IT market
+- `Alex Chen (CEO)` — thought leadership, transformation narrative, executive personal brand
+- `Priya Nair (ServiceNow Developer)` — employee advocacy on personal LinkedIn; authentic developer posts that incidentally reflect well on the brand
+
+**Two Regions:**
+- `United States` — direct, ROI-focused, enterprise buyer
+- `India` — massive IT services market, growth story, aspiration framing
+
+**One Platform (v0):** LinkedIn
+
+---
+
+## What Margraph Does
+
+### The Loop
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│   SCOUT          BRIDGE         GUARDIAN      PUBLISH   │
+│   ──────         ──────         ────────      ───────   │
+│   Scans          Writes         Checks        Posts     │
+│   signals   →    content   →    compliance →  content   │
+│   per Voice      per Voice      before live             │
+│                                                         │
+│                       ↑                                 │
+│                  REFLECTION                             │
+│                  ──────────                             │
+│                  Ingests results                        │
+│                  Updates style model                    │
+│                  Improves next cycle                    │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### The Four Agents
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Scout** — discovers what to post about, tailored to each Voice
+Scans Reddit and news sources for signals relevant to the brand's industry. Crucially, each Voice gets its own opportunity — a corporate Voice gets IT/enterprise signals, the CEO gets executive/competitor signals, and the developer Voice gets community and engineering signals. Returns one tailored opportunity per Voice.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Bridge** — writes the content
+Takes each Voice's opportunity and generates a platform-ready LinkedIn post. Applies the Voice's current learned style model. The developer Voice writes in first person as Priya Nair — authentic, from the trenches, incidentally brand-positive. The CEO writes as a thought leader. The brand accounts write as the company.
 
-## Learn More
+**Guardian** — checks before publishing
+Rules-first compliance check. Hard brand constraints (competitor mentions, prohibited phrases, financial language) run deterministically before any LLM judgment. Blocks non-compliant content; passes everything else.
 
-To learn more about Next.js, take a look at the following resources:
+**Reflection** — closes the loop
+After posts accumulate performance data, the Reflection Agent runs a structured retrospective. It updates each Voice's style model independently — adjusting tone, brevity, hook intensity, and more — so the next cycle is better than the last.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## The Demo Flow
 
-## Deploy on Vercel
+```
+1. Dashboard loads with ServiceNow brand profile pre-configured
+   Four Voices are shown in the sidebar with their current style models
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. Click "Scan for Opportunities"
+   → Scout queries live signals (Reddit + NewsAPI) with per-Voice context
+   → Corporate voices scan r/sysadmin, r/ITManagers, enterprise news
+   → CEO voice scans r/technology, r/business, competitor signals
+   → Developer voice scans r/devops, r/programming, engineering community
+   → Returns 4 opportunity cards — one per Voice, each tailored to its persona
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. Click "Generate All Posts"
+   → Bridge generates 4 posts in parallel, each from its Voice's opportunity
+
+   ┌─────────────────────────┬─────────────────────────┐
+   │  ServiceNow US          │  ServiceNow India        │
+   ├─────────────────────────┼─────────────────────────┤
+   │  Alex Chen (CEO)        │  Priya Nair (Developer)  │
+   └─────────────────────────┴─────────────────────────┘
+
+   Each post is visibly different — different opportunity, different voice,
+   different tone, and different cultural framing
+
+4. Guardian runs automatically on each post
+   → Compliance badge shown: Pass / Review / Block
+
+5. Input performance data (Learn tab)
+   → Engagement numbers per post
+
+6. Click "Reflect & Learn"
+   → Reflection Agent analyses what worked per Voice
+   → Each Voice's style model updates independently
+   → Before/after radar chart shows the shifts
+
+7. Click "Start New Cycle"
+   → Next scan uses updated style models
+   → Each Voice gets better at what works for it
+```
+
+---
+
+## Technical Architecture
+
+### Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Styling | Tailwind CSS |
+| LLM | Azure OpenAI (`gpt-4.1`) |
+| Scout — Community | Reddit public JSON API |
+| Scout — News | NewsAPI REST |
+| Data persistence | JSON files (v0) — no database required |
+| Hosting | Local dev / Azure VM |
+
+### Project Structure
+
+```
+margraph-app/
+│
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx                    # Main dashboard (Discover / Create / Learn tabs)
+│   └── api/
+│       ├── scout/route.ts          # POST /api/scout → VoiceOpportunity[]
+│       ├── generate/route.ts       # POST /api/generate → GeneratedPost[]
+│       ├── reflect/route.ts        # POST /api/reflect → ReflectionResult[]
+│       └── styles/route.ts         # GET /api/styles → current style models
+│
+├── components/
+│   ├── OpportunityCard.tsx         # Voice-specific opportunity (signal bars, hook, why)
+│   ├── PostCard.tsx                # Generated post with Guardian badge + opportunity context
+│   ├── VoiceCard.tsx               # Sidebar voice entry with style model summary
+│   ├── PerformanceInput.tsx        # Engagement number inputs per post
+│   ├── ReflectionPanel.tsx         # Before/after style model diff
+│   └── StyleRadar.tsx              # SVG radar chart of 8 style dimensions
+│
+├── lib/
+│   ├── agents/
+│   │   ├── scout.ts                # Voice-specific Scout — one opportunity per Voice
+│   │   ├── bridge.ts               # Bridge (content generation) per Voice + opportunity
+│   │   ├── guardian.ts             # Guardian: rules-first then LLM soft check
+│   │   └── reflection.ts           # Reflection: per-Voice style model updates
+│   ├── sources/
+│   │   ├── reddit.ts               # Context-aware subreddit selection (corporate/executive/developer)
+│   │   └── news.ts                 # NewsAPI integration
+│   ├── azureClient.ts              # Shared Azure OpenAI client
+│   └── styleModel.ts               # Style model utilities + prompt translation
+│
+├── types/
+│   └── index.ts                    # Shared TypeScript types
+│
+├── data/
+│   └── servicenow/
+│       ├── brand.json              # Brand identity, hard constraints, value props
+│       ├── voices.json             # 4 Voice definitions with scoutContext per Voice
+│       └── styles.json             # Current style models (8 dimensions, 0.0–1.0, persisted)
+│
+├── .env.local                      # AZURE_OPENAI_* + NEWS_API_KEY
+├── README.md
+└── PRODUCT.md                      # Full product vision document
+```
+
+### The Brand Data Model
+
+```typescript
+// A Voice — a managed content identity
+type Voice = {
+  id: string
+  name: string                  // "ServiceNow US" | "Alex Chen (CEO)" | "Priya Nair (Developer)"
+  persona: string               // Who this voice is and what they care about
+  audienceDescription: string   // Who reads this
+  region: 'US' | 'India'
+  platform: 'linkedin'
+  scoutContext: string          // What signals the Scout should prioritise for this Voice
+  styleModel: StyleModel        // Current learned style (updated by Reflection)
+}
+
+// The style model — what gets learned
+type StyleModel = {
+  tone: number                  // 0 = formal, 1 = conversational
+  brevity: number               // 0 = long-form, 1 = punchy
+  hookIntensity: number         // 0 = soft open, 1 = strong hook
+  expertiseDepth: number        // 0 = accessible, 1 = technical
+  evidenceStyle: number         // 0 = anecdotal, 1 = data-driven
+  ctaFriction: number           // 0 = soft CTA, 1 = direct ask
+  perspective: number           // 0 = brand-out, 1 = audience-in
+  vocabularyRigor: number       // 0 = plain language, 1 = industry terms
+}
+```
+
+### Voice-Specific Scout
+
+The Scout fetches signals from different sources depending on each Voice's persona:
+
+```typescript
+// reddit.ts — context-aware subreddit selection
+const SUBREDDITS_BY_CONTEXT = {
+  corporate:  ['sysadmin', 'ITManagers', 'BusinessIntelligence', 'artificial'],
+  executive:  ['technology', 'business', 'artificial', 'MachineLearning'],
+  developer:  ['devops', 'programming', 'node', 'softwareengineering'],
+}
+```
+
+Each Voice in `voices.json` has a `scoutContext` field that tells the Scout what to look for — e.g. the developer Voice asks for "trending GitHub projects, Stack Overflow hot topics, r/devops discussions."
+
+### Style Model → Prompt
+
+Style model weights are translated to natural language before every generation:
+- `brevity: 0.8` → *"Be punchy and concise. Under 120 words."*
+- `hookIntensity: 0.3` → *"Open with a calm, grounded observation."*
+- `expertiseDepth: 0.9` → *"Go deep — assume a technically literate audience."*
+
+This means the learning loop directly influences the generation prompt.
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+
+- Azure OpenAI resource (gpt-4.1 deployment)
+- NewsAPI key (free tier at newsapi.org)
+
+### Installation
+
+```bash
+git clone <repo>
+cd margraph-app
+npm install
+cp .env.local.example .env.local
+# Fill in Azure OpenAI and NewsAPI credentials
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+### Environment Variables
+
+```
+AZURE_OPENAI_API_KEY=...
+AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1
+AZURE_OPENAI_API_VERSION=2025-01-01-preview
+NEWS_API_KEY=...
+```
+
+---
+
+## What This Proves
+
+By the end of this prototype, a viewer can see:
+
+1. **The system found what to post** — without the user typing a topic, and tailored to each Voice's persona
+2. **Four different posts from four different signals** — same brand, but the CEO got competitor news, the developer got engineering community signals, and the brand accounts got enterprise IT trends
+3. **Employee advocacy as a Voice** — Priya Nair posts authentically as a developer, generating organic brand-positive content without a corporate account
+4. **The loop closed** — performance data came in, each Voice's style model shifted independently, and the next generation reflects what worked
+
+That is the Margraph thesis, demonstrated end-to-end.
+
+---
+
+*Prototype v0.1 — ServiceNow demo*
+*margraph.ai*
