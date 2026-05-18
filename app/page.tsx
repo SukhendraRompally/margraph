@@ -1,12 +1,22 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   ContentOpportunity, GeneratedPost, PublishedPost, PostPerformance,
   ReflectionResult, StyleModel, AppTab
 } from '@/types'
 import voicesData from '@/data/servicenow/voices.json'
 import defaultStyles from '@/data/servicenow/styles.json'
+
+const STYLES_STORAGE_KEY = 'margraph:styles'
+
+function loadStoredStyles(): Record<string, StyleModel> {
+  try {
+    const raw = localStorage.getItem(STYLES_STORAGE_KEY)
+    if (raw) return JSON.parse(raw) as Record<string, StyleModel>
+  } catch { /* ignore */ }
+  return defaultStyles as Record<string, StyleModel>
+}
 import OpportunityCard from '@/components/OpportunityCard'
 import PostCard from '@/components/PostCard'
 import VoiceCard from '@/components/VoiceCard'
@@ -27,6 +37,10 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<AppTab>('discover')
   const [styles, setStyles] = useState<Record<string, StyleModel>>(defaultStyles as Record<string, StyleModel>)
   const [previousStyles, setPreviousStyles] = useState<Record<string, StyleModel>>({})
+
+  useEffect(() => {
+    setStyles(loadStoredStyles())
+  }, [])
 
   // Voice + opportunity selection
   const [selectedVoiceId, setSelectedVoiceId] = useState<string | null>(null)
@@ -94,7 +108,7 @@ export default function Dashboard() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voiceId: selectedVoiceId, opportunity }),
+        body: JSON.stringify({ voiceId: selectedVoiceId, opportunity, styleModel: styles[selectedVoiceId] }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail ?? data.error)
@@ -126,12 +140,13 @@ export default function Dashboard() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/reflect`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ posts: publishedPosts, performances }),
+        body: JSON.stringify({ posts: publishedPosts, performances, currentStyles: styles }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail ?? data.error)
       setReflectionResults(data.results)
       setStyles(data.updatedStyles)
+      localStorage.setItem(STYLES_STORAGE_KEY, JSON.stringify(data.updatedStyles))
     } catch (err) {
       setReflectError(String(err))
     } finally {

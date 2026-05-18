@@ -4,16 +4,19 @@ import { runGuardian } from '../lib/agents/guardian'
 import { loadStyles } from '../lib/styleModel'
 import brandData from '../../data/servicenow/brand.json'
 import voicesData from '../../data/servicenow/voices.json'
-import { Brand, Voice, ContentOpportunity, GeneratedPost } from '../types'
+import { Brand, Voice, ContentOpportunity, GeneratedPost, StyleModel } from '../types'
 
 const router = Router()
 
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { voiceId, opportunity }: { voiceId: string; opportunity: ContentOpportunity } = req.body
+    const { voiceId, opportunity, styleModel: clientStyleModel }: {
+      voiceId: string
+      opportunity: ContentOpportunity
+      styleModel?: StyleModel
+    } = req.body
 
     const brand = brandData as Brand
-    const styles = loadStyles()
 
     const voiceBase = (voicesData as { id: string; name: string; region: string; persona: string; description: string; audienceDescription: string; toneDescription: string; platform: string }[])
       .find(v => v.id === voiceId)
@@ -22,7 +25,9 @@ router.post('/', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Voice not found', detail: `No voice with id: ${voiceId}` })
     }
 
-    const styleModel = styles[voiceId]
+    // Prefer style model sent by the client (reflects any learned updates stored in their browser)
+    const styleModel = clientStyleModel ?? loadStyles()[voiceId]
+
     const voice: Voice = {
       ...voiceBase,
       region: voiceBase.region as Voice['region'],
