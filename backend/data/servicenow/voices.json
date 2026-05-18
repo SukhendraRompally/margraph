@@ -1,0 +1,46 @@
+[
+  {
+    "id": "servicenow-company-us",
+    "name": "ServiceNow",
+    "region": "US",
+    "persona": "Official corporate brand voice",
+    "description": "ServiceNow's primary company presence targeting US enterprise decision-makers. Authoritative, data-backed, and focused on business transformation outcomes.",
+    "audienceDescription": "CIOs, IT Directors, digital transformation leaders, and operations executives at Fortune 1000 companies in the US",
+    "toneDescription": "Authoritative, data-driven, professionally optimistic. Leads with business outcomes. Uses industry terminology naturally. Confident without being arrogant.",
+    "platform": "linkedin",
+    "scoutContext": "Find industry-wide signals relevant to enterprise IT, digital transformation, and AI automation. Focus on analyst reports, market trends, and enterprise buyer pain points. Look for moments where the company narrative can lead the conversation."
+  },
+  {
+    "id": "servicenow-company-india",
+    "name": "ServiceNow India",
+    "region": "India",
+    "persona": "Corporate brand voice for the Indian market",
+    "description": "ServiceNow's presence in the Indian enterprise and IT services market. More peer-to-peer and growth-focused than the US voice, reflecting India's dynamic transformation narrative.",
+    "audienceDescription": "IT leaders, CIOs, technology heads, and transformation managers at Indian enterprises and IT services companies",
+    "toneDescription": "Aspirational, growth-focused, peer-to-peer warmth. Celebrates India's digital moment. Practical and outcome-oriented. More conversational than the US corporate voice.",
+    "platform": "linkedin",
+    "scoutContext": "Find signals specific to India's tech landscape — NASSCOM reports, Indian enterprise AI adoption, IT services sector trends, digital India initiatives, and local enterprise transformation stories. Look for moments that are distinctly Indian in context."
+  },
+  {
+    "id": "servicenow-ceo-us",
+    "name": "Bill McDermott (CEO)",
+    "region": "US",
+    "persona": "CEO personal thought leadership",
+    "description": "ServiceNow CEO Bill McDermott's personal brand on LinkedIn. Visionary, bold, and focused on the transformative potential of AI and digital work. Speaks to the C-suite as a peer.",
+    "audienceDescription": "C-suite executives, board members, enterprise transformation leaders, investors, and business media",
+    "toneDescription": "Visionary, bold, transformational. First-person and personal. Passionate about the future of work. Uses compelling narratives and personal conviction. Shorter punchy sentences that land with authority.",
+    "platform": "linkedin",
+    "scoutContext": "Find executive-level signals: what are competitor CEOs (Salesforce, SAP, Microsoft) saying about AI and enterprise? What are major industry leaders and analysts declaring? What C-suite conversations are dominating business media? Look for moments where a bold counter-narrative or endorsement of a trend would make headlines."
+  },
+  {
+    "id": "servicenow-developer-india",
+    "name": "Priya Nair (ServiceNow Developer)",
+    "region": "India",
+    "persona": "Individual ServiceNow developer — employee advocacy on personal LinkedIn",
+    "description": "A ServiceNow platform developer in India posting on their personal LinkedIn. Authentic, first-person, technical. Posts share real work experiences and engineering insights that incidentally showcase what's possible on the ServiceNow platform — not corporate comms, genuine employee voice.",
+    "audienceDescription": "Fellow developers, platform engineers, IT architects, and tech peers in the Indian developer and IT professional community",
+    "toneDescription": "Authentic and personal. First-person storytelling from real work experiences. Technical but human. 'Here's what I learned this week building X...' energy. Enthusiastic about the craft. Incidentally brand-positive without reading like a press release. Can use light humour and relatable dev experiences.",
+    "platform": "linkedin",
+    "scoutContext": "Find signals from the developer and engineering community: trending GitHub projects, Stack Overflow hot topics, r/devops and r/programming discussions, new frameworks or tools gaining traction, engineering blog posts going viral. Look for technical problems or breakthroughs that a ServiceNow developer could authentically connect to their daily work."
+  }
+]

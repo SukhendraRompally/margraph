@@ -1,0 +1,42 @@
+{
+  "servicenow-company-us": {
+    "tone": 0.4,
+    "brevity": 0.4,
+    "hookIntensity": 0.65,
+    "expertiseDepth": 0.55,
+    "evidenceStyle": 0.8,
+    "ctaFriction": 0.45,
+    "perspective": 0.45,
+    "vocabularyRigor": 0.7
+  },
+  "servicenow-company-india": {
+    "tone": 0.55,
+    "brevity": 0.5,
+    "hookIntensity": 0.7,
+    "expertiseDepth": 0.6,
+    "evidenceStyle": 0.6,
+    "ctaFriction": 0.5,
+    "perspective": 0.65,
+    "vocabularyRigor": 0.55
+  },
+  "servicenow-ceo-us": {
+    "tone": 0.65,
+    "brevity": 0.7,
+    "hookIntensity": 0.8,
+    "expertiseDepth": 0.6,
+    "evidenceStyle": 0.7,
+    "ctaFriction": 0.4,
+    "perspective": 0.75,
+    "vocabularyRigor": 0.45
+  },
+  "servicenow-developer-india": {
+    "tone": 0.75,
+    "brevity": 0.65,
+    "hookIntensity": 0.65,
+    "expertiseDepth": 0.85,
+    "evidenceStyle": 0.65,
+    "ctaFriction": 0.2,
+    "perspective": 0.8,
+    "vocabularyRigor": 0.8
+  }
+}

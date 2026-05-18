@@ -1,0 +1,32 @@
+{
+  "id": "servicenow",
+  "name": "ServiceNow",
+  "industry": "Enterprise SaaS",
+  "description": "The AI platform for business transformation — ServiceNow puts AI to work for people and organisations, driving business transformation with speed and scale.",
+  "valueProps": [
+    "AI-powered workflow automation that eliminates manual, repetitive work",
+    "Single unified platform for IT, HR, Customer Service, and Finance workflows",
+    "Measurable ROI: customers report 30-50% reduction in resolution times",
+    "Enterprise-grade security and compliance built-in",
+    "Digital transformation at the speed of AI"
+  ],
+  "hardConstraints": [
+    "Never mention competitors (Salesforce, SAP, Oracle, Microsoft) by name in a negative context",
+    "Never make unsubstantiated ROI or performance claims — always cite source or use 'customers report'",
+    "Never use informal slang, profanity, or overly casual language",
+    "Never share or speculate about unannounced product features or roadmap",
+    "Never comment on stock price, financial guidance, or M&A activity",
+    "Always maintain a professional, authoritative, and optimistic tone",
+    "Never use the phrase 'AI will replace jobs' — frame AI as augmenting human potential"
+  ],
+  "regionProfiles": {
+    "US": {
+      "culturalNotes": "Direct, ROI-focused, efficiency-driven messaging. US enterprise buyers respond to hard data, case studies, and clear business outcomes. Business transformation and competitive advantage narratives resonate strongly. C-suite audience values strategic vision over tactical detail.",
+      "trendTopics": ["agentic AI", "AI agents", "IT modernization", "digital transformation", "enterprise automation", "GenAI in the enterprise", "workflow intelligence"]
+    },
+    "India": {
+      "culturalNotes": "Growth-oriented and aspirational framing resonates strongly. India has a massive IT services sector that values skill development, career growth, and operational excellence. Enterprises are undergoing rapid digital transformation. Peer-to-peer credibility is high — practical outcomes and real-world implementation stories land well. Scale and speed are compelling hooks.",
+      "trendTopics": ["AI adoption in India", "digital transformation India", "IT operations automation", "enterprise AI", "workforce upskilling", "Make in India tech", "IT services modernisation"]
+    }
+  }
+}

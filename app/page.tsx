@@ -66,7 +66,7 @@ export default function Dashboard() {
     setSelectedOpportunityId(null)
     setCurrentPost(null)
     try {
-      const res = await fetch('/api/scout', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/scout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ voiceId: selectedVoiceId }),
@@ -91,7 +91,7 @@ export default function Dashboard() {
     setCurrentPost(null)
     setActiveTab('create')
     try {
-      const res = await fetch('/api/generate', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ voiceId: selectedVoiceId, opportunity }),
@@ -123,7 +123,7 @@ export default function Dashboard() {
     setReflectError(null)
     setPreviousStyles({ ...styles })
     try {
-      const res = await fetch('/api/reflect', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/reflect`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ posts: publishedPosts, performances }),

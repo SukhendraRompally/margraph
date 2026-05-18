@@ -1,14 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { runBridge } from '@/lib/agents/bridge'
-import { runGuardian } from '@/lib/agents/guardian'
-import { loadStyles } from '@/lib/styleModel'
-import brandData from '@/data/servicenow/brand.json'
-import voicesData from '@/data/servicenow/voices.json'
-import { Brand, Voice, ContentOpportunity, GeneratedPost } from '@/types'
+import { Router, Request, Response } from 'express'
+import { runBridge } from '../lib/agents/bridge'
+import { runGuardian } from '../lib/agents/guardian'
+import { loadStyles } from '../lib/styleModel'
+import brandData from '../../data/servicenow/brand.json'
+import voicesData from '../../data/servicenow/voices.json'
+import { Brand, Voice, ContentOpportunity, GeneratedPost } from '../types'
 
-export async function POST(req: NextRequest) {
+const router = Router()
+
+router.post('/', async (req: Request, res: Response) => {
   try {
-    const { voiceId, opportunity }: { voiceId: string; opportunity: ContentOpportunity } = await req.json()
+    const { voiceId, opportunity }: { voiceId: string; opportunity: ContentOpportunity } = req.body
 
     const brand = brandData as Brand
     const styles = loadStyles()
@@ -17,7 +19,7 @@ export async function POST(req: NextRequest) {
       .find(v => v.id === voiceId)
 
     if (!voiceBase) {
-      return NextResponse.json({ error: 'Voice not found', detail: `No voice with id: ${voiceId}` }, { status: 400 })
+      return res.status(400).json({ error: 'Voice not found', detail: `No voice with id: ${voiceId}` })
     }
 
     const styleModel = styles[voiceId]
@@ -45,9 +47,11 @@ export async function POST(req: NextRequest) {
       generatedAt: new Date().toISOString(),
     }
 
-    return NextResponse.json({ post })
+    return res.json({ post })
   } catch (err) {
     console.error('Generate error:', err)
-    return NextResponse.json({ error: 'Generation failed', detail: String(err) }, { status: 500 })
+    return res.status(500).json({ error: 'Generation failed', detail: String(err) })
   }
-}
+})
+
+export default router

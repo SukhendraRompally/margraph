@@ -112,27 +112,24 @@ After posts accumulate performance data, the Reflection Agent runs a structured 
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Frontend | Next.js 14 (App Router) — deployed on Vercel |
+| Backend | Express (Node.js) — deployed on Render |
 | Styling | Tailwind CSS |
 | LLM | Azure OpenAI (`gpt-4.1`) |
 | Scout — Community | Reddit public JSON API |
 | Scout — News | NewsAPI REST |
 | Data persistence | JSON files (v0) — no database required |
-| Hosting | Local dev / Azure VM |
 
 ### Project Structure
 
 ```
-margraph-app/
+margraph/
 │
-├── app/
+├── app/                            # Next.js frontend (Vercel)
 │   ├── layout.tsx
 │   ├── page.tsx                    # Main dashboard (Discover / Create / Learn tabs)
-│   └── api/
-│       ├── scout/route.ts          # POST /api/scout → VoiceOpportunity[]
-│       ├── generate/route.ts       # POST /api/generate → GeneratedPost[]
-│       ├── reflect/route.ts        # POST /api/reflect → ReflectionResult[]
-│       └── styles/route.ts         # GET /api/styles → current style models
+│   ├── globals.css
+│   └── fonts/
 │
 ├── components/
 │   ├── OpportunityCard.tsx         # Voice-specific opportunity (signal bars, hook, why)
@@ -142,29 +139,37 @@ margraph-app/
 │   ├── ReflectionPanel.tsx         # Before/after style model diff
 │   └── StyleRadar.tsx              # SVG radar chart of 8 style dimensions
 │
-├── lib/
-│   ├── agents/
-│   │   ├── scout.ts                # Voice-specific Scout — one opportunity per Voice
-│   │   ├── bridge.ts               # Bridge (content generation) per Voice + opportunity
-│   │   ├── guardian.ts             # Guardian: rules-first then LLM soft check
-│   │   └── reflection.ts           # Reflection: per-Voice style model updates
-│   ├── sources/
-│   │   ├── reddit.ts               # Context-aware subreddit selection (corporate/executive/developer)
-│   │   └── news.ts                 # NewsAPI integration
-│   ├── azureClient.ts              # Shared Azure OpenAI client
-│   └── styleModel.ts               # Style model utilities + prompt translation
-│
-├── types/
-│   └── index.ts                    # Shared TypeScript types
-│
 ├── data/
 │   └── servicenow/
 │       ├── brand.json              # Brand identity, hard constraints, value props
 │       ├── voices.json             # 4 Voice definitions with scoutContext per Voice
-│       └── styles.json             # Current style models (8 dimensions, 0.0–1.0, persisted)
+│       └── styles.json             # Default style models (read by frontend for initial state)
 │
-├── .env.local                      # AZURE_OPENAI_* + NEWS_API_KEY
-├── README.md
+├── types/
+│   └── index.ts                    # Shared TypeScript types (frontend)
+│
+├── backend/                        # Express API server (Render)
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── data/                       # Copy of data/ — authoritative copy (styles.json is mutated here)
+│   │   └── servicenow/
+│   └── src/
+│       ├── server.ts               # Express app with CORS
+│       ├── routes/
+│       │   ├── generate.ts         # POST /api/generate → GeneratedPost
+│       │   ├── scout.ts            # POST /api/scout → ContentOpportunity[]
+│       │   ├── reflect.ts          # POST /api/reflect → ReflectionResult[]
+│       │   └── styles.ts           # GET /api/styles → current style models
+│       ├── lib/
+│       │   ├── agents/             # Scout, Bridge, Guardian, Reflection
+│       │   ├── sources/            # Reddit + NewsAPI fetchers
+│       │   ├── azureClient.ts      # Azure OpenAI client
+│       │   └── styleModel.ts       # Style model load/save + prompt translation
+│       └── types/
+│           └── index.ts            # Shared TypeScript types (backend)
+│
+├── render.yaml                     # Render deployment config
+├── .env.local.example              # Frontend env var template
 └── PRODUCT.md                      # Full product vision document
 ```
 
@@ -222,28 +227,15 @@ This means the learning loop directly influences the generation prompt.
 
 ---
 
-## Setup
+## Deployment
 
-### Prerequisites
+### Backend → Render
 
-- Node.js 18+
-- Azure OpenAI resource (gpt-4.1 deployment)
-- NewsAPI key (free tier at newsapi.org)
-
-### Installation
-
-```bash
-git clone <repo>
-cd margraph-app
-npm install
-cp .env.local.example .env.local
-# Fill in Azure OpenAI and NewsAPI credentials
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000)
-
-### Environment Variables
+1. Create a new **Web Service** on [render.com](https://render.com) from this repo
+2. Set **Root Directory** to `backend`
+3. **Build command:** `npm install && npm run build`
+4. **Start command:** `npm start`
+5. Add the following environment variables in the Render dashboard:
 
 ```
 AZURE_OPENAI_API_KEY=...
@@ -251,7 +243,51 @@ AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/
 AZURE_OPENAI_DEPLOYMENT=gpt-4.1
 AZURE_OPENAI_API_VERSION=2025-01-01-preview
 NEWS_API_KEY=...
+ALLOWED_ORIGINS=https://your-app.vercel.app
 ```
+
+### Frontend → Vercel
+
+1. Import this repo on [vercel.com](https://vercel.com) (root directory — no change needed)
+2. Add one environment variable:
+
+```
+NEXT_PUBLIC_API_URL=https://your-backend.onrender.com
+```
+
+3. Deploy. The Next.js frontend calls the Render backend directly from the browser.
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 18+
+- Azure OpenAI resource (gpt-4.1 deployment)
+- NewsAPI key (free tier at newsapi.org)
+
+### Run the backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Fill in credentials in .env
+npm run dev        # starts on http://localhost:3001
+```
+
+### Run the frontend
+
+```bash
+# from repo root
+npm install
+cp .env.local.example .env.local
+# set NEXT_PUBLIC_API_URL=http://localhost:3001
+npm run dev        # starts on http://localhost:3000
+```
+
+Open [http://localhost:3000](http://localhost:3000)
 
 ---
 
