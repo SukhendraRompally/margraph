@@ -1,9 +1,8 @@
-import { AzureOpenAI } from 'openai'
+import { OpenAI } from 'openai'
 
-export const azureClient = new AzureOpenAI({
-  apiKey: process.env.AZURE_OPENAI_API_KEY,
-  endpoint: process.env.AZURE_OPENAI_ENDPOINT,
-  apiVersion: process.env.AZURE_OPENAI_API_VERSION,
+export const azureClient = new OpenAI({
+  apiKey: process.env.DEEPSEEK_API_KEY,
+  baseURL: 'https://api.deepseek.com',
 })
 
-export const DEPLOYMENT = process.env.AZURE_OPENAI_DEPLOYMENT ?? ''
+export const DEPLOYMENT = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat'
